@@ -1,0 +1,22 @@
+[Unit]
+Description=postgres
+
+[Container]
+Pod=ipam.pod
+ContainerName=postgres
+Image=docker.io/postgres:18-alpine
+EnvironmentFile=/home/cloud-user/netbox/netbox-docker/env/postgres.env
+Volume=/home/cloud-user/netbox/storage/postgres-data:/var/lib/postgresql:Z,U
+HealthCmd=pg_isready -q -t 2 -d $POSTGRES_DB -U $POSTGRES_USER
+HealthStartPeriod=20s
+HealthTimeout=30s
+HealthInterval=10s
+HealthRetries=5
+
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300
+ 
+[Install]
+WantedBy=default.target

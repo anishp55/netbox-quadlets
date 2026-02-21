@@ -1,0 +1,22 @@
+[Unit]
+Description=redis cache
+
+[Container]
+Pod=ipam.pod
+ContainerName=redis-cache
+Image=docker.io/valkey/valkey:9.0-alpine
+EnvironmentFile=/home/cloud-user/netbox/netbox-docker/env/redis-cache.env
+Exec=sh -c 'exec valkey-server  --port 6380 --requirepass "$REDIS_PASSWORD"'
+Volume=/home/cloud-user/netbox/storage/redis-cache-data:/data
+HealthCmd=sh -c '[ "$(valkey-cli -p 6830 --pass "$REDIS_PASSWORD" ping)" = "PONG" ]'
+HealthStartPeriod=5s
+HealthTimeout=3s
+HealthInterval=1s
+HealthRetries=5
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300
+ 
+[Install]
+WantedBy=default.target

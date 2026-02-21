@@ -1,0 +1,26 @@
+[Unit]
+Description=netbox worker
+Requires=netbox.service
+After=netbox.service
+
+[Container]
+Pod=ipam.pod
+ContainerName=netbox-worker
+Image=docker.io/netboxcommunity/netbox:v4.5
+EnvironmentFile=/home/cloud-user/netbox/netbox-docker/env/netbox.env
+Exec=/opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py rqworker
+Volume=/home/cloud-user/netbox/netbox-docker/configuration:/etc/netbox/config:z,ro
+Volume=/home/cloud-user/netbox/storage/media:/opt/netbox/netbox/media:rw
+Volume=/home/cloud-user/netbox/storage/reports:/opt/netbox/netbox/reports:rw
+Volume=/home/cloud-user/netbox/storage/scripts:/opt/netbox/netbox/scripts:rw
+HealthCmd=ps -aux | grep -v grep | grep -q rqworker || exit 1
+HealthStartPeriod=20s
+HealthTimeout=3s
+HealthInterval=15s
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

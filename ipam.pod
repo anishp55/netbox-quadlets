@@ -1,0 +1,9 @@
+[Unit]
+Description=netbox ipam solution
+
+[Pod]
+PodName=ipam
+PublishPort=8080:8080
+
+[Install]
+WantedBy=default.target
